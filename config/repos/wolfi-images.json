@@ -1,0 +1,9 @@
+{
+  "note": "signed_commits is off until the lock and stream workflows commit through the GitHub API.",
+  "required_checks": [
+    "Build Result",
+    "Flake Check"
+  ],
+  "auto_merge": true,
+  "signed_commits": false
+}

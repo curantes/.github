@@ -1,0 +1,12 @@
+{
+  "note": "signed_commits is off until the Streams workflow commits through the GitHub API. That workflow also opens PRs with the built-in token, hence actions_create_prs.",
+  "required_checks": [
+    "Flake Check",
+    "Lint",
+    "Mirror Result",
+    "Renovate Config"
+  ],
+  "auto_merge": true,
+  "actions_create_prs": true,
+  "signed_commits": false
+}

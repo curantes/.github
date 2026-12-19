@@ -1,0 +1,74 @@
+#!/usr/bin/env bash
+# Stand-in for gh that keeps repository settings as files in $GH_STATE, in
+# the shape the real API returns. Writes are logged to $GH_STATE/log.
+set -euo pipefail
+
+not_found() {
+	echo "gh: Not Found (HTTP 404)" >&2
+	exit 1
+}
+
+if [[ $1 == repo && $2 == list ]]; then
+	cat "$GH_STATE/repo-list"
+	exit
+fi
+[[ $1 == api ]] || exit 64
+shift
+method=GET path='' body=''
+while (($#)); do
+	case $1 in
+	-X)
+		method=$2
+		shift
+		;;
+	--input) body=$(cat) && shift ;;
+	-f | -F) shift ;;
+	--silent) ;;
+	*) path=$1 ;;
+	esac
+	shift
+done
+
+if [[ $path == graphql ]]; then
+	[[ -f $GH_STATE/projects ]] || not_found
+	jq -n --argjson n "$(cat "$GH_STATE/projects")" '{data: {repository: {projectsV2: {totalCount: $n}}}}'
+	exit
+fi
+
+path=${path%%\?*}
+name=$(cut -d/ -f3 <<<"$path")
+rest=$(cut -s -d/ -f4- <<<"$path")
+dir=$GH_STATE/$name
+[[ -d $dir ]] || not_found
+# "METHOD path" in $GH_STATE/fail makes that request fail.
+if [[ -f $GH_STATE/fail ]] && grep -qxF "$method $path" "$GH_STATE/fail"; then
+	echo "gh: Bad Gateway (HTTP 502)" >&2
+	exit 1
+fi
+[[ $method == GET ]] || echo "$method $path $body" >>"$GH_STATE/log"
+
+case "$method $rest" in
+"GET ") cat "$dir/repo" ;;
+"PATCH ")
+	jq --argjson new "$body" '. * $new' "$dir/repo" >"$dir/tmp"
+	mv "$dir/tmp" "$dir/repo"
+	;;
+"GET vulnerability-alerts") [[ -f $dir/alerts ]] || not_found ;;
+"PUT vulnerability-alerts") touch "$dir/alerts" ;;
+"GET automated-security-fixes")
+	[[ -f $dir/alerts ]] || not_found
+	echo '{"enabled":false,"paused":false}'
+	;;
+"DELETE automated-security-fixes") ;;
+"GET private-vulnerability-reporting")
+	if [[ -f $dir/reports ]]; then echo '{"enabled":true}'; else echo '{"enabled":false}'; fi
+	;;
+"PUT private-vulnerability-reporting") touch "$dir/reports" ;;
+"GET rulesets") find "$dir" -name 'ruleset-*' -exec cat {} + | jq -s 'map({id, name})' ;;
+"GET rulesets/"*) cat "$dir/ruleset-${rest#*/}" 2>/dev/null || not_found ;;
+"POST rulesets") jq '.id = 7' <<<"$body" >"$dir/ruleset-7" ;;
+"PUT rulesets/"*) jq --arg id "${rest#*/}" '.id = ($id | tonumber)' <<<"$body" >"$dir/ruleset-${rest#*/}" ;;
+"GET actions/"*) cat "$dir/${rest//\//_}" ;;
+"PUT actions/"*) cat <<<"$body" >"$dir/${rest//\//_}" ;;
+*) not_found ;;
+esac

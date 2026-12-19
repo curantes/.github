@@ -1,0 +1,7 @@
+{
+  "required_checks": [
+    "ci-ok",
+    "policy-guard"
+  ],
+  "auto_merge": true
+}
