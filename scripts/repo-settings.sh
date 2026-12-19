@@ -183,6 +183,18 @@ has_config() {
 	[[ -f $config/repos/$1.json ]]
 }
 
+# Public repos need a config file, private ones must not have one.
+config_fits() {
+	if [[ $2 == public ]]; then
+		has_config "$1" && return 0
+		echo "error: $1 is public and has no file in config/repos" >&2
+	else
+		has_config "$1" || return 0
+		echo "error: $1 is private, but config/repos/$1.json names it in public: remove the file" >&2
+	fi
+	return 1
+}
+
 visibility_of() {
 	gh api "repos/$owner/$1" | jq -er .visibility
 }
@@ -190,9 +202,7 @@ visibility_of() {
 check_repo() {
 	local repo=$1 visibility want have diff
 	visibility=$(visibility_of "$repo") || die "$repo: can't read the repository"
-	if [[ $visibility != public ]] && has_config "$repo"; then
-		die "$repo is private, but config/repos/$repo.json names it in public: remove the file"
-	fi
+	config_fits "$repo" "$visibility" || exit 2
 	want=$(declared "$repo" "$visibility") || die "$repo: can't build the declared settings"
 	have=$(live "repos/$owner/$repo" "$visibility") || die "$repo: can't read the live settings"
 	diff=$(differences "$want" "$have") || die "$repo: can't compare the settings"
@@ -325,13 +335,13 @@ main() {
 		echo "config ok"
 		return 0
 	fi
-	for repo in "${repos[@]}"; do
-		has_config "$repo" && continue
-		visibility=$(visibility_of "$repo") || die "$repo: can't read the repository"
-		[[ $visibility != public ]] || die "$repo is public and has no file in config/repos"
-	done
 	if [[ $mode == apply ]]; then
 		((${#repos[@]})) || die "--apply needs the names of the repos"
+		# Before the first write to any of them.
+		for repo in "${repos[@]}"; do
+			visibility=$(visibility_of "$repo") || die "$repo: can't read the repository"
+			config_fits "$repo" "$visibility" || exit 2
+		done
 		for repo in "${repos[@]}"; do
 			apply_repo "$repo"
 			check "$repo"

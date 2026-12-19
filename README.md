@@ -46,8 +46,10 @@ private vulnerability reporting, so the script leaves those out until the
 repository is public.
 
 **Never name a private repository here: this one is public.** Private
-repositories need no file. The script finds them through `gh` and gives
-them the baseline, and it fails if a file names one.
+repositories need no file: the script finds them through `gh` and gives
+them the baseline. CI can't catch a file that names one, because it has no
+access to private repositories. Run the comparison for a new file before
+pushing it: it fails if the repository is private.
 
 ## What differs per repository
 

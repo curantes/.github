@@ -169,14 +169,21 @@ edit() {
 }
 
 @test "a config file that names a private repo is an error" {
+	new_repo a public '{"required_checks":["ci"]}'
 	new_repo secret private '{"required_checks":[]}'
 	run "$script" secret
 	[ "$status" -eq 2 ]
 	[[ $output == *"names it in public"* ]]
+	run "$script" --apply a secret
+	[ "$status" -eq 2 ]
+	[[ $output == *"names it in public"* ]]
+	[ ! -e "$GH_STATE/log" ]
 }
 
 @test "a public repo without a config file is not touched" {
 	new_repo a public
+	run "$script" a
+	[ "$status" -eq 2 ]
 	run "$script" --apply a
 	[ "$status" -eq 2 ]
 	[[ $output == *"has no file in config/repos"* ]]
