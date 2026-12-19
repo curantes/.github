@@ -1,7 +1,8 @@
 {
   "required_checks": [
     "Build Result",
-    "Flake Check"
+    "Flake Check",
+    "Policy Result"
   ],
   "auto_merge": true
 }
