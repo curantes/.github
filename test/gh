@@ -48,8 +48,19 @@ fi
 [[ $method == GET ]] || echo "$method $path $body" >>"$GH_STATE/log"
 
 case "$method $rest" in
-"GET ") cat "$dir/repo" ;;
+"GET ")
+	# GitHub serves old settings for a while after a change: the next
+	# $GH_STATE/stale reads get them.
+	stale=$(cat "$GH_STATE/stale" 2>/dev/null || echo 0)
+	if [[ -f $dir/old ]] && ((stale > 0)); then
+		echo $((stale - 1)) >"$GH_STATE/stale"
+		cat "$dir/old"
+	else
+		cat "$dir/repo"
+	fi
+	;;
 "PATCH ")
+	[[ -f $dir/old ]] || cp "$dir/repo" "$dir/old"
 	jq --argjson new "$body" '. * $new' "$dir/repo" >"$dir/tmp"
 	mv "$dir/tmp" "$dir/repo"
 	;;

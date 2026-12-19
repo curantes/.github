@@ -310,6 +310,20 @@ check() {
 	((result <= status)) || status=$result
 }
 
+# GitHub can answer with the old settings for a few seconds after a change,
+# so compare again before reporting a difference.
+check_applied() {
+	local try out result
+	for try in 1 2 3 4; do
+		result=0
+		out=$(check_repo "$1") || result=$?
+		[[ $result == 1 && $try != 4 ]] || break
+		sleep "${REPO_SETTINGS_RETRY_DELAY:-5}"
+	done
+	[[ -z $out ]] || echo "$out"
+	((result <= status)) || status=$result
+}
+
 main() {
 	local mode=check repo status=0 visibility all='[]'
 	local -a repos=()
@@ -344,7 +358,7 @@ main() {
 		done
 		for repo in "${repos[@]}"; do
 			apply_repo "$repo"
-			check "$repo"
+			check_applied "$repo"
 		done
 		return "$status"
 	fi

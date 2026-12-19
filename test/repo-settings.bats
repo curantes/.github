@@ -12,6 +12,7 @@ setup() {
 	PATH=$BATS_TEST_TMPDIR/bin:$PATH
 	echo '[]' >"$GH_STATE/repo-list"
 	echo 0 >"$GH_STATE/projects"
+	export REPO_SETTINGS_RETRY_DELAY=0
 }
 
 # A repo as GitHub creates it, with the given config file if any.
@@ -77,6 +78,23 @@ edit() {
 	[[ $output == *'[{"context":"a","integration_id":15368},{"context":"b","integration_id":15368}]'* ]]
 	[ "$(jq .allow_auto_merge "$GH_STATE/a/repo")" = true ]
 	[ "$(jq -r .description "$GH_STATE/a/repo")" = x ]
+}
+
+@test "apply compares again when GitHub still returns the old settings" {
+	new_repo a public '{"required_checks":["ci"]}'
+	echo 3 >"$GH_STATE/stale"
+	run "$script" --apply a
+	echo "$output"
+	[ "$status" -eq 0 ]
+	[[ $output != *differs* ]]
+}
+
+@test "apply gives up on a difference that stays" {
+	new_repo a public '{"required_checks":["ci"]}'
+	echo 100 >"$GH_STATE/stale"
+	run "$script" --apply a
+	[ "$status" -eq 1 ]
+	[ "$(grep -c differs <<<"$output")" -eq 1 ]
 }
 
 @test "apply updates the existing ruleset instead of adding one" {
