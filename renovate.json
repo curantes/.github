@@ -1,29 +1,4 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": [
-    "config:recommended",
-    ":semanticCommits",
-    "helpers:pinGitHubActionDigests"
-  ],
-  "nix": {
-    "enabled": true
-  },
-  "lockFileMaintenance": {
-    "enabled": true,
-    "schedule": [
-      "before 6am on monday"
-    ]
-  },
-  "packageRules": [
-    {
-      "matchManagers": [
-        "nix"
-      ],
-      "matchUpdateTypes": [
-        "digest"
-      ],
-      "enabled": false,
-      "description": "The weekly lock file maintenance PR updates nixpkgs; no PR per commit."
-    }
-  ]
+  "extends": ["github>curantes/.github:renovate-config"]
 }

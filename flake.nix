@@ -1,5 +1,5 @@
 {
-  description = "Shared GitHub settings: dev shell and checks";
+  description = "Shared GitHub settings and Renovate preset: dev shell and checks";
 
   inputs.nixpkgs.url = "github:NixOS/nixpkgs/nixpkgs-unstable";
 
@@ -17,6 +17,7 @@
         pkgs.actionlint
         pkgs.bats
         pkgs.jq
+        pkgs.renovate
         pkgs.shellcheck
       ];
     in
@@ -36,6 +37,9 @@
           mkdir .git
           shellcheck scripts/*.sh test/gh
           actionlint
+          # Doesn't check that the presets in `extends` exist: no network.
+          HOME=$TMPDIR renovate-config-validator --strict --no-global \
+            renovate.json renovate-config.json
           scripts=(scripts/repo-settings.sh test/gh)
           # The build sandbox has no /usr/bin/env.
           substituteInPlace "''${scripts[@]}" \

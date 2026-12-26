@@ -1,6 +1,5 @@
 {
   "required_checks": [
-    "Renovate Config",
     "claude-nix-mixin",
     "flake-check",
     "sbx-claude",

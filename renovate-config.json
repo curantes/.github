@@ -1,0 +1,37 @@
+{
+  "$schema": "https://docs.renovatebot.com/renovate-schema.json",
+  "description": "What Renovate does the same way in all my repositories. No automerge here: each repository decides what may merge unattended.",
+  "extends": [
+    "config:best-practices",
+    ":semanticCommits"
+  ],
+  "timezone": "Europe/Stockholm",
+  "labels": ["dependencies"],
+  "reviewers": ["curantes"],
+  "vulnerabilityAlerts": {
+    "labels": ["dependencies", "security"],
+    "schedule": ["at any time"]
+  },
+  "osvVulnerabilityAlerts": true,
+  "nix": {
+    "enabled": true
+  },
+  "lockFileMaintenance": {
+    "description": "All Monday: hosted Renovate runs only once a day in a repository where none of its PRs has been merged yet, and would miss a window of a few hours every week.",
+    "enabled": true,
+    "schedule": ["* * * * 1"]
+  },
+  "packageRules": [
+    {
+      "description": "The weekly lock file maintenance PR updates the flake inputs; no PR per commit. It can't move an input pinned to a commit in flake.nix: that needs its own rule.",
+      "matchManagers": ["nix"],
+      "matchUpdateTypes": ["digest"],
+      "enabled": false
+    },
+    {
+      "description": "Give upstream time to yank a bad release. Not for image digests and nixpkgs commits: they often lack release timestamps and would stay pending. config:best-practices does the same for npm.",
+      "matchDatasources": ["github-tags", "github-releases"],
+      "minimumReleaseAge": "3 days"
+    }
+  ]
+}

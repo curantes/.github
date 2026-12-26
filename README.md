@@ -1,8 +1,9 @@
 # .github
 
-The GitHub settings my repositories share, and the script that applies
-them. GitHub has no account-wide rulesets for personal accounts, so this
-repository is the source of truth instead.
+The GitHub settings my repositories share, the script that applies them,
+and the [Renovate preset](#renovate) they extend. GitHub has no
+account-wide rulesets for personal accounts, so this repository is the
+source of truth instead.
 
 GitHub also shows this repository's [`SECURITY.md`](SECURITY.md) in every
 repository of mine that doesn't have its own.
@@ -67,6 +68,26 @@ pushing it: it fails if the repository is private.
 A required check has to report on every pull request. A workflow that a
 `paths` filter skips never does, and the pull request waits forever. Skip
 the job with `if:` instead, which counts as passed.
+
+## Renovate
+
+[`renovate-config.json`](renovate-config.json) is the shared part of my
+Renovate configs. A repository extends it and adds only what differs:
+
+```json
+{ "extends": ["github>curantes/.github:renovate-config"] }
+```
+
+Renovate suggests this itself when it onboards a new repository.
+
+- **A merge here reaches every repository** on Renovate's next run: they
+  follow `main`, not a tag.
+- It has no automerge, on purpose. Each repository decides what may merge
+  unattended, next to the checks that guard it.
+- Its `packageRules` override a repository's top-level settings. To change
+  `minimumReleaseAge`, for example, a repository needs a package rule too.
+- `nix flake check` validates the preset, but not that a preset named in
+  `extends` exists.
 
 ## Add a public repository
 
