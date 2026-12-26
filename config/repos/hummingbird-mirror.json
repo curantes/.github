@@ -4,8 +4,7 @@
     "Flake Check",
     "Lint",
     "Mirror Result",
-    "Policy Result",
-    "Renovate Config"
+    "Policy Result"
   ],
   "auto_merge": true,
   "actions_create_prs": true
