@@ -38,8 +38,9 @@
           mkdir .git
           shellcheck scripts/*.sh test/gh
           actionlint
-          # Leaves out the audits that ask GitHub: no network.
-          zizmor --offline --no-progress .github/workflows
+          # Leaves out the audits that ask GitHub: no network. Strict, or
+          # it skips a workflow it can't parse and still passes.
+          zizmor --offline --no-progress --strict-collection .github/workflows
           # Doesn't check that the presets in `extends` exist: no network.
           HOME=$TMPDIR renovate-config-validator --strict --no-global \
             renovate.json renovate-config.json
