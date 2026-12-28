@@ -16,8 +16,8 @@
     "enabled": true
   },
   "lockFileMaintenance": {
-    "description": "All Monday. config:best-practices enables this, but only from 00:00 to 03:59, and hosted Renovate's first run on a Monday often comes later than that. No schedule preset covers a whole Monday.",
-    "schedule": ["* * * * 1"]
+    "description": "Monday 00:00 to 05:59. Not all day, or each merge that day lets Renovate open another PR. Not the preset's 00:00 to 03:59 (config:best-practices): hosted Renovate's first run often comes after that, but came before 05:00 on every Monday checked. Until a repository's first Renovate PR is merged, Renovate runs there only once a day and may miss it.",
+    "schedule": ["* 0-5 * * 1"]
   },
   "packageRules": [
     {
