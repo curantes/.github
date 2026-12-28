@@ -3,22 +3,20 @@
   "description": "What Renovate does the same way in all my repositories. No automerge here: each repository decides what may merge unattended.",
   "extends": [
     "config:best-practices",
-    ":semanticCommits"
+    ":semanticCommits",
+    ":timezone(Europe/Stockholm)",
+    ":label(dependencies)",
+    ":reviewer(curantes)"
   ],
-  "timezone": "Europe/Stockholm",
-  "labels": ["dependencies"],
-  "reviewers": ["curantes"],
   "vulnerabilityAlerts": {
-    "labels": ["dependencies", "security"],
-    "schedule": ["at any time"]
+    "labels": ["dependencies", "security"]
   },
   "osvVulnerabilityAlerts": true,
   "nix": {
     "enabled": true
   },
   "lockFileMaintenance": {
-    "description": "All Monday: hosted Renovate runs only once a day in a repository where none of its PRs has been merged yet, and would miss a window of a few hours every week.",
-    "enabled": true,
+    "description": "All Monday. config:best-practices enables this, but only from 00:00 to 03:59, and hosted Renovate's first run on a Monday often comes later than that. No schedule preset covers a whole Monday.",
     "schedule": ["* * * * 1"]
   },
   "packageRules": [
