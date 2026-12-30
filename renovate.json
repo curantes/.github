@@ -1,4 +1,8 @@
 {
   "$schema": "https://docs.renovatebot.com/renovate-schema.json",
-  "extends": ["github>curantes/.github:renovate-config"]
+  "extends": ["github>curantes/.github:renovate-config"],
+  "lockFileMaintenance": {
+    "description": "flake.lock only feeds the dev shell and `nix flake check`, which is a required check. Other updates wait for a human.",
+    "automerge": true
+  }
 }

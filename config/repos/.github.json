@@ -2,5 +2,5 @@
   "required_checks": [
     "flake-check"
   ],
-  "up_to_date": true
+  "auto_merge": true
 }
