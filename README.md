@@ -86,6 +86,9 @@ Renovate suggests this itself when it onboards a new repository.
   unattended, next to the checks that guard it.
 - Its `packageRules` override a repository's top-level settings. To change
   `minimumReleaseAge`, for example, a repository needs a package rule too.
+- The weekly lock file PR is exempt from Renovate's PR limits (two new per
+  hour, ten open). Renovate handles it last, so other updates could
+  otherwise use up the limit and make it wait another week.
 - `nix flake check` validates the preset, but not that a preset named in
   `extends` exists.
 
